@@ -1,0 +1,2 @@
+foo https://github.com/cdev-eloper/yap-dummy-package.git
+bar https://github.com/cdev-eloper/yascl-dummy-dependency.git
