@@ -1,2 +1,62 @@
 # yap
-YASCL affiliated Package-Manager
+###### YASCL affiliated Package-Project-Manager
+
+### Installation
+Just install the latest [release](https://github.com/yaplo/yap/releases/), make
+it executable (```chmod +x ./yap```) and run ```./yap i``` as the desired
+user. yap is installed to ```~/.local/bin/yap``` and ```~/.local/share/yap/```.
+You may need to add ```~/.local/bin/``` to PATH.
+
+### CLI
+```
+- v[ersion]:             Prints the current version name.
+
+- i[nstall]:             Installs yap to ~/.local/bin/yap and ~/.local/share/yap/.
+
+- uni[nstall]:           Uninstalls yap.
+
+- upd[ate]:              Updates yap and internal yascl.
+
+- p[roject] NAME [TEST]: Creates a yap project in the current directory with
+                         optional test tools.
+
+- project_update / pu:   Reinstalls yap packages in the current project and
+                         updates the standard library and compiler in yap and in
+                         the project.
+
+- pac[kage] NAME:        Adds the package to dependencies and does pu.
+
+- rm[package] NAME:      Removes a package from dependencies and does
+                         project_update.
+```
+
+### Packages
+If you want to create a package, here is how:
+
+1. Your project must have a yap dependency file in the root directory.
+Having the whole project as a yap project is recommended.
+2. All of the to-be-included code must be located in a directory called the same
+as your project.
+3. All of your dependencies must be yap-dependencies or located in the code
+folder.
+4. If you have a project and you want to break backwards-compatibility, please
+create a new repo to avoid old applications not working. The only exception
+should be fixing bugs or changing behaviour where it was previously undefined.
+5. Package names must be alphanumerical / only contain underscores.
+6. Links to packages must not contain whitespaces.
+7. Contact me at projects-cdev@proton.mail with a github link
+to get added to the package list.
+
+#### Package structure
+my-project
+- yap
+- my-project <- here is all the source code
+- all other files are ignored / unused by the package manager
+
+### yap files
+yap files are simply json files which have a version number, a list of
+yap dependencies and directories which are managed by yap.
+
+### Disclaimer
+I do not guarantee that the packages are safe. I recommend taking a look at
+what you've installed before compiling.
