@@ -4,10 +4,10 @@ import sys
 import stat
 
 # How this works:
-# All of the files get copied into ./tests/test.
+# All of the files get copied into ./tests/.
 # After this we compile the test.yap (as below)
 
-comp_result = subprocess.run(['./yascl', './tests/test.yap', './tests/test'],
+comp_result = subprocess.run(['./yascl', './tests/.test_temp.yap', './tests/.test_temp'],
                              capture_output=True, text=True)
 
 if comp_result.returncode != 0:
@@ -17,11 +17,11 @@ if comp_result.returncode != 0:
     exit()
 
 # Set permissions for good luck.
-os.chmod('./tests/test', stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP| \
+os.chmod('./tests/.test_temp', stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP| \
              stat.S_IROTH | stat.S_IXOTH)
 
 # Then if the compilation succeeded we execute the test.
-run_result  = subprocess.run(['./tests/test'],
+run_result  = subprocess.run(['./tests/.test_temp'],
                              capture_output=True, text=True)
 
 # Remove all lines which start with [DEBUG] because it can be a heap debug.
