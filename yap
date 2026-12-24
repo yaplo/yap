@@ -601,10 +601,10 @@ def project():
             crash_cli()
         test = True
 
-    files = os.listdir()
-    if len(files) != 0:
-        print("Cannot create a project in a non-empty folder!")
-        exit(1)
+    for f in os.listdir(path):
+        if not f.startswith('.'):
+            print("Cannot create a project in a non-empty folder!")
+            exit(1)
 
     if test:
         create_test()
