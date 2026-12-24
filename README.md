@@ -76,7 +76,7 @@ my-project
 ```
 
 ### yap files
-yap files are simply json files which have a version number, a list of
+yap files are simply json files which have a yap version number, a list of
 yap dependencies and directories which are managed by yap.
 
 ### Disclaimer
