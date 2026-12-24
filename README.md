@@ -2,7 +2,7 @@
 ###### YASCL affiliated Package-Project-Manager
 
 ### Installation
-Just install the latest [release](https://github.com/yaplo/yap/releases/), make
+Download the latest [release](https://github.com/yaplo/yap/releases/), make
 it executable (```chmod +x ./yap```) and run ```./yap i``` as the desired
 user. yap is installed to ```~/.local/bin/yap``` and ```~/.local/share/yap/```.
 You may need to add ```~/.local/bin/``` to PATH.
