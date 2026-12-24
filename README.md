@@ -18,16 +18,16 @@ uni[nstall]:           Uninstalls yap.
 upd[ate]:              Updates yap and internal yascl.
 
 p[roject] NAME [TEST]: Creates a yap project in the current directory with
-                         optional test tools.
+                       optional test tools.
 
 project_update / pu:   Reinstalls yap packages in the current project and
-                         updates the standard library and compiler in yap and in
-                         the project.
+                       updates the standard library and compiler in yap and in
+                       the project.
 
 pac[kage] NAME:        Adds the package to dependencies and does pu.
 
 rm[package] NAME:      Removes a package from dependencies and does
-                         project_update.
+                       project_update.
 ```
 
 ### yap tests
