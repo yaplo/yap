@@ -7,7 +7,6 @@ BASE   = "./tests"
 TEMP   = f"{BASE}/temp"
 TESTER = "test.py"
 
-# You can add your own ones but SUCCESS amd ERROR have to stay!
 OUTPUT_CODES = ["SUCCESS", "FAIL", "NEW", "ABORTED", "ERROR", "MEMORY LEAK"]
 
 def check_path(path):
