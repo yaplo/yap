@@ -562,7 +562,7 @@ def create_test():
 
     copy_file(PATH_TEST_PY, "test.py")
 
-    copy_dir(PATH_TEST_DIR, "tests/test")
+    copy_dir(PATH_TEST_DIR, "tests/example-test")
 
 
 def write_yap_file(deps, dirs, path):

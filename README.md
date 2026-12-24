@@ -30,6 +30,26 @@ You may need to add ```~/.local/bin/``` to PATH.
                          project_update.
 ```
 
+### yap tests
+#### simple tests
+To create a simple test, simply copy the example test dir and adjust it to your
+needs. The example test compiles and runs ```test.yap``` and compares the stdout
+to an expected value from ```expected.txt```.
+If ```expected.txt``` does not exist, it creates one from the output of the
+program.
+
+You can also add ```dump_heap("./tests/core");``` to the bottom of your
+```fn main()``` and uncomment the memory leak logic in ```test.py``` to test
+for memory leaks.
+
+#### custom tests
+The tester script copies everything from your test directory into ```tests/```
+and executes ```tests/test.py```. In this test file you must print one of the
+OUTPUT_CODES in stdout that you defined / are predefined in the tester python
+script.
+
+You can pass an error message by writing into stderr.
+
 ### Packages
 If you want to create a package, here is how:
 
@@ -42,16 +62,18 @@ folder.
 4. If you have a project and you want to break backwards-compatibility, please
 create a new repo to avoid old applications not working. The only exception
 should be fixing bugs or changing behaviour where it was previously undefined.
-5. Package names must be alphanumerical / only contain underscores.
+5. Package names must be alphanumeric / only contain underscores.
 6. Links to packages must not contain whitespaces.
 7. Contact me at projects-cdev@proton.mail with a github link
 to get added to the package list.
 
 #### Package structure
+```
 my-project
 - yap
 - my-project <- here is all the source code
 - all other files are ignored / unused by the package manager
+```
 
 ### yap files
 yap files are simply json files which have a version number, a list of

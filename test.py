@@ -33,6 +33,11 @@ def copy_test_to_base(test):
     files   = [f for f in entries if os.path.isfile(path + '/' + f)]
 
     for f in files:
+        if os.path.exists(BASE + '/' + f):
+            print(test)
+            print(f"Could not initiate test because {BASE + '/' + f} already exists")
+            exit(1)
+
         shutil.copyfile(path + '/' + f, BASE + '/' + f)
 
 def execute_test(test):
