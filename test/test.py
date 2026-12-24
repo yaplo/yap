@@ -7,7 +7,7 @@ import stat
 # All of the files get copied into ./tests/.
 # After this we compile the test.yap (as below)
 
-comp_result = subprocess.run(['./yascl', './tests/.test_temp.yap', './tests/.test_temp'],
+comp_result = subprocess.run(['./yascl', './tests/test.yap', './tests/.test_temp'],
                              capture_output=True, text=True)
 
 if comp_result.returncode != 0:
