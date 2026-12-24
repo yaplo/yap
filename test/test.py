@@ -1,6 +1,7 @@
 import os
 import subprocess
 import sys
+import stat
 
 # How this works:
 # All of the files get copied into ./tests/test.
@@ -14,6 +15,10 @@ if comp_result.returncode != 0:
     print(comp_result.stderr, file=sys.stderr)
     print("ABORTED")
     exit()
+
+# Set permissions for good luck.
+os.chmod('./tests/test', stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP| \
+             stat.S_IROTH | stat.S_IXOTH)
 
 # Then if the compilation succeeded we execute the test.
 run_result  = subprocess.run(['./tests/test'],
