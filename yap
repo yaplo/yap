@@ -49,25 +49,25 @@ FORBIDDEN_PROJECT_NAMES = ["lib", "tests", "makefile", "test.py", "yap", "yascl"
 
 
 explanation = f"""
-- version:             Prints the current version name.
+- v[ersion]:             Prints the current version name.
 
-- install:             Installs yap to {INSTALL_TO} and {DATA_PATH}.
+- i[nstall]:             Installs yap to {INSTALL_TO} and {DATA_PATH}.
 
-- uninstall:           Uninstalls yap.
+- uni[nstall]:           Uninstalls yap.
 
-- update:              Updates yap and internal yascl.
+- upd[ate]:              Updates yap and internal yascl.
 
-- project NAME [TEST]: Creates a yap project in the current directory with
-                       optional test tools.
+- p[roject] NAME [TEST]: Creates a yap project in the current directory with
+                         optional test tools.
 
-- project_update:      Reinstalls yap packages in the current project and
-                       updates the standard library and compiler in yap and in
-                       the project.
+- project_update / pu:   Reinstalls yap packages in the current project and
+                         updates the standard library and compiler in yap and in
+                         the project.
 
-- package NAME:        Adds the package to dependencies and does project_update.
+- pac[kage] NAME:        Adds the package to dependencies and does pu.
 
-- rm_package NAME:     Removes a package from dependencies and does
-                       project_update.
+- rm[package] NAME:      Removes a package from dependencies and does
+                         project_update.
 """.strip()
 
 EMPTY_MAIN = \
@@ -633,10 +633,24 @@ if __name__ == '__main__':
 
     cmd = sys.argv[1]
 
-    commands = {"version" : version, "install" : install, "update" : update, \
-                "package" : package, "project" : project, "uninstall" : uninstall, \
-                "rm_package" : rm_package,
-                "project_update" : project_update}
+    commands = {                            \
+        "version"        : version,         \
+        "v"              : version,         \
+        "install"        : install,         \
+        "i"              : install,         \
+        "update"         : update,          \
+        "upd"            : update,          \
+        "package"        : package,         \
+        "pac"            : package,         \
+        "project"        : project,         \
+        "p"              : project,         \
+        "uninstall"      : uninstall,       \
+        "uni"            : uninstall,       \
+        "rmpackage"      : rm_package,      \
+        "rm"             : rm_package,      \
+        "project_update" : project_update,  \
+        "pu"             : project_update,  \
+    }
 
     if not cmd in commands:
         crash_cli()
