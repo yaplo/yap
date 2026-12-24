@@ -59,6 +59,10 @@ if __name__ == '__main__':
     cleanup()
     tests  = os.listdir(BASE)
 
+    if os.path.exists("tests/test"):
+        print("tests/test must not exist!")
+        exit(1)
+
     results = [list() for i in range(len(OUTPUT_CODES))]
     success = OUTPUT_CODES.index("SUCCESS")
     test_am = len(tests)
