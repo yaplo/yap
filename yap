@@ -10,12 +10,14 @@ import re
 
 argc = len(sys.argv)
 
-VERSION_NUMBER = 2.0
-VERSION_NAME   = "3am Call"
+VERSION_NUMBER = 2.1
+VERSION_NAME   = "A second programming has hit the social life"
 
 DATA_PATH    =  os.path.expanduser("~/.local/share/yap")
 CHECK_DIRS   = [os.path.expanduser("~/.local/bin/"), \
                 os.path.expanduser("~/.local/share/")]
+
+LIBRARY_BU_PATH = "./.temp_yap_lib_backup"
 
 PROJECT_FILE = "yapfile"
 
@@ -48,7 +50,6 @@ GITHUB_YAP   = "https://github.com/yaplo/yap.git"
 
 
 FORBIDDEN_PROJECT_NAMES = ["lib", "tests", "makefile", "test.py", "yap", "yascl", ""]
-
 
 explanation = f"""
 v[ersion]:             Prints the current version name.
@@ -358,6 +359,11 @@ def project_update():
     check_installed()
     update_yap()
 
+    yap = load_yap_file(PROJECT_FILE)
+    deps = yap["dependencies"]
+    dirs = yap["directories"]
+    cust = yap["custom"]
+
     remove_file("yascl")
     copy_file(PATH_COMP, "yascl")
     make_executable("yascl")
@@ -365,7 +371,7 @@ def project_update():
     remove_dir("lib/")
     copy_dir(PATH_YLIB, "lib/")
 
-    reload_dependencies()
+    reload_dependencies(deps, dirs, cust)
 
 
 def parse_libs():
@@ -517,30 +523,79 @@ def install_custom(custom, installed):
         install_custom(c, installed)
 
 
-def reload_dependencies():
-    print("Reloading all dependencies.")
+def reload_dependencies(deps_bu, dirs_bu, cust_bu):
+    if os.path.isdir(LIBRARY_BU_PATH):
+        remove_dir_confirm(LIBRARY_BU_PATH, \
+            f"Temporary back up folder {LIBRARY_BU_PATH} already exists.")
+    if os.path.isfile(LIBRARY_BU_PATH):
+        remove_file_confirm(LIBRARY_BU_PATH,
+                f"{LIBRARY_BU_PATH} is where yap needs a folder.")
+
+    make_dir(LIBRARY_BU_PATH)
+
     yap = load_yap_file(PROJECT_FILE)
     deps = yap["dependencies"]
     dirs = yap["directories"]
     cust = yap["custom"]
 
-    print("Removing libraries from project.")
     for d in dirs:
-        remove_dir(d)
+        if not os.path.isdir(d):
+            print("The current project is in a broken state!")
+            print(f"Directory {d} is managed by yap but does not exist!")
+            exit(1)
 
-    installed = set()
+        copy_dir(d, LIBRARY_BU_PATH + '/' + d)
 
-    print("Installing dependencies")
-    for dep in deps:
-        install_dependency(dep, installed)
+    try:
+        print("Reloading all dependencies.")
 
-    for c in cust:
-        install_custom(c, installed)
+        print("Removing libraries from project.")
+        for d in dirs:
+            remove_dir(d)
 
-    dirs = list(installed)
+        installed = set()
 
-    write_yap_file(list(set(deps)), list(set(dirs)), list(cust), PROJECT_FILE)
-    print("Reloaded all dependencies.")
+        print("Installing dependencies")
+        for dep in deps:
+            install_dependency(dep, installed)
+
+        for c in cust:
+            install_custom(c, installed)
+
+        dirs = list(installed)
+
+        write_yap_file(list(set(deps)), list(set(dirs)), list(cust), PROJECT_FILE)
+        remove_dir(LIBRARY_BU_PATH)
+        print("Reloaded all dependencies.")
+
+    except:
+        print("Reloading dependencies failed.")
+        print("Rewritting old yapfile.")
+
+        write_yap_file(list(set(deps_bu)), list(set(dirs_bu)), list(cust_bu), PROJECT_FILE)
+
+        print("Restoring old libraries.")
+        for d in os.listdir(LIBRARY_BU_PATH):
+            name = d
+            d    = LIBRARY_BU_PATH + '/' + d
+
+            if not os.path.isdir(d):
+                print(f"{d} is not a directory and is in the backup folder!")
+                remove_file_confirm(d)
+
+            if os.path.isdir(name):
+                remove_dir(name)
+            else:
+                print(f"{name} exists but is not a directory but was a " +
+                      "directory at the time of the backup!.")
+                exit(1)
+
+            copy_dir(d, name)
+
+        remove_dir(LIBRARY_BU_PATH)
+        print("Gracefully failed to reload all dependencies.")
+        exit(1)
+
 
 
 def install_package(name):
@@ -577,12 +632,16 @@ def package():
     dirs   = yap["directories"]
     custom = yap["custom"]
 
+    deps_bu = deps.copy()
+    dirs_bu = dirs.copy()
+    cust_bu = custom.copy()
+
     deps.append(name)
 
     write_yap_file(list(set(deps)), list(set(dirs)), list(custom), \
                    PROJECT_FILE)
 
-    reload_dependencies()
+    reload_dependencies(deps_bu, dirs_bu, cust_bu)
 
 def rm_package():
     if argc != 3:
@@ -597,6 +656,10 @@ def rm_package():
     deps   = yap["dependencies"]
     dirs   = yap["directories"]
     custom = yap["custom"]
+
+    deps_bu = deps.copy()
+    dirs_bu = dirs.copy()
+    cust_bu = custom.copy()
 
     if not name in dirs:
         print(f"Package {name} is not installed.")
@@ -630,7 +693,7 @@ def rm_package():
 
     write_yap_file(list(set(deps)), list(set(dirs)), list(custom), PROJECT_FILE)
 
-    reload_dependencies()
+    reload_dependencies(deps_bu, dirs_bu, cust_bu)
 
 
 def custom_package():
@@ -651,6 +714,10 @@ def custom_package():
     dirs   = yap["directories"]
     custom = yap["custom"]
 
+    deps_bu = deps.copy()
+    dirs_bu = dirs.copy()
+    cust_bu = custom.copy()
+
     m = {"link" : link, "name" : name}
 
     custom.append(m)
@@ -658,7 +725,7 @@ def custom_package():
     write_yap_file(list(set(deps)), list(set(dirs)), list(custom), \
                    PROJECT_FILE)
 
-    reload_dependencies()
+    reload_dependencies(deps_bu, dirs_bu, cust_bu)
 
 
 def rm_custom():
@@ -675,6 +742,10 @@ def rm_custom():
     dirs   = yap["directories"]
     custom = yap["custom"]
 
+    deps_bu = deps.copy()
+    dirs_bu = dirs.copy()
+    cust_bu = custom.copy()
+
     found = False
     for element in custom:
         if element["name"] == name:
@@ -688,7 +759,7 @@ def rm_custom():
 
     write_yap_file(list(set(deps)), list(set(dirs)), list(custom), PROJECT_FILE)
 
-    reload_dependencies()
+    reload_dependencies(deps_bu, dirs_bu, cust_bu)
 
 
 def create_test():
@@ -783,7 +854,7 @@ def dependencies_helper(to_print, title):
         print(f"No {title.lower()}.")
     else:
         print(f"{title}:")
-        for d in deps:
+        for d in to_print:
             print(f"- {d}")
 
 def dependencies():
@@ -796,17 +867,17 @@ def dependencies():
 
     dirs = dirs - deps
 
-    cust = set(dep_file["custom"])
+    cust = dep_file["custom"]
     temp = []
 
     for c in cust:
-        temp.append(cust["name"])
+        temp.append(c["name"])
 
     cust = temp
 
     dependencies_helper(deps, "Direct dependencies")
-    dependencies_helper(dirs, "Indirect dependencies")
     dependencies_helper(cust, "Custom dependencies")
+    dependencies_helper(dirs, "Managed dependencies")
 
 
 if __name__ == '__main__':
