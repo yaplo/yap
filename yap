@@ -73,9 +73,9 @@ pac[kage] NAME:        Adds the package to dependencies and does pu.
 rm[package] NAME:      Removes a package from dependencies and does
                        project_update.
 
-c[ustom] LINK:         Adds a custom package to dependencies from a git link.
+c[ustom] LINK NAME:    Adds a custom package to dependencies from a git link.
 
-rmc[ustom] LINK:       Removes a custom package with it's link.
+rmc[ustom] LINK NAME:  Removes a custom package with it's link.
 """.strip()
 
 EMPTY_MAIN = \
