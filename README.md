@@ -17,6 +17,8 @@ uni[nstall]:           Uninstalls yap.
 
 upd[ate]:              Updates yap and internal yascl.
 
+d[ependencies]:        Lists the dependencies of the current project.
+
 p[roject] NAME [TEST]: Creates a yap project in the current directory with
                        optional test tools.
 
@@ -28,6 +30,10 @@ pac[kage] NAME:        Adds the package to dependencies and does pu.
 
 rm[package] NAME:      Removes a package from dependencies and does
                        project_update.
+                       
+c[ustom] LINK NAME:    Adds a custom package to dependencies from a git link.
+
+rmc[ustom] LINK NAME:  Removes a custom package with it's link.
 ```
 
 ### yap tests
@@ -70,14 +76,14 @@ to get added to the package list.
 #### Package structure
 ```
 my-project
-- yap
+- yapfile
 - my-project <- here is all the source code
 - all other files are ignored / unused by the package manager
 ```
 
-### yap files
-yap files are simply json files which have a yap version number, a list of
-yap dependencies and directories which are managed by yap.
+### yapfile files
+yapfile files are simply json files which have a yap version number, a list of
+yap dependencies and custom dependencies and directories which are managed by yap.
 
 ### Disclaimer
 I do not guarantee that the packages are safe. I recommend taking a look at
