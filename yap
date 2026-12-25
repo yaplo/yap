@@ -10,8 +10,9 @@ import re
 
 argc = len(sys.argv)
 
-VERSION_NUMBER = 2.1
-VERSION_NAME   = "A second programming has hit the social life"
+
+VERSION_NUMBER = 2.2
+VERSION_NAME   = "Not very opsec"
 
 DATA_PATH    =  os.path.expanduser("~/.local/share/yap")
 CHECK_DIRS   = [os.path.expanduser("~/.local/bin/"), \
@@ -20,6 +21,7 @@ CHECK_DIRS   = [os.path.expanduser("~/.local/bin/"), \
 LIBRARY_BU_PATH = "./.temp_yap_lib_backup"
 
 PROJECT_FILE = "yapfile"
+GITIGNORE = ".gitignore"
 
 PATH_LIB      = DATA_PATH  + '/lib'
 PATH_YAP      = DATA_PATH  + '/yap'
@@ -64,6 +66,8 @@ d[ependencies]:        Lists the dependencies of the current project.
 
 p[roject] NAME [TEST]: Creates a yap project in the current directory with
                        optional test tools.
+
+gitignore:             Creates a gitignore for /yascl and /lib in current dir.
 
 project_update / pu:   Reinstalls yap packages in the current project and
                        updates the standard library and compiler in yap and in
@@ -880,6 +884,16 @@ def dependencies():
     dependencies_helper(dirs, "Managed dependencies")
 
 
+def gitignore():
+    if os.path.exists(GITIGNORE):
+        print(f"{GITIGNORE} already exists!")
+        exit(1)
+
+    write_file(GITIGNORE, """
+/yascl
+/lib
+    """.strip())
+
 if __name__ == '__main__':
     if argc < 2:
         crash_cli()
@@ -911,6 +925,7 @@ if __name__ == '__main__':
         "c"              : custom_package,  \
         "rmc"            : rm_custom,       \
         "rmcustom"       : rm_custom,       \
+        "gitignore"      : gitignore,       \
     }
 
     if not cmd in commands:

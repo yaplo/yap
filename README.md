@@ -22,6 +22,8 @@ d[ependencies]:        Lists the dependencies of the current project.
 p[roject] NAME [TEST]: Creates a yap project in the current directory with
                        optional test tools.
 
+gitignore:             Creates a gitignore for /yascl and /lib in current dir.
+
 project_update / pu:   Reinstalls yap packages in the current project and
                        updates the standard library and compiler in yap and in
                        the project.
@@ -30,7 +32,7 @@ pac[kage] NAME:        Adds the package to dependencies and does pu.
 
 rm[package] NAME:      Removes a package from dependencies and does
                        project_update.
-                       
+
 c[ustom] LINK NAME:    Adds a custom package to dependencies from a git link.
 
 rmc[ustom] LINK NAME:  Removes a custom package with it's link.
