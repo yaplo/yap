@@ -15,7 +15,7 @@ i[nstall]:             Installs yap to ~/.local/bin/yap and ~/.local/share/yap/.
 
 uni[nstall]:           Uninstalls yap.
 
-upd[ate]:              Updates yap and internal yascl.
+upd[ate]:              Updates yap and internal yascl. Does pu if in a yap dir.
 
 d[ependencies]:        Lists the dependencies of the current project.
 
@@ -28,14 +28,12 @@ project_update / pu:   Reinstalls yap packages in the current project and
                        updates the standard library and compiler in yap and in
                        the project.
 
-pac[kage] NAME:        Adds the package to dependencies and does pu.
+pac[kage] NAME:        Does pu and installs a package from the official list.
+
+pac[kage] LINK:        Does pu and installs a package from a git link.
 
 rm[package] NAME:      Removes a package from dependencies and does
                        project_update.
-
-c[ustom] LINK NAME:    Adds a custom package to dependencies from a git link.
-
-rmc[ustom] LINK NAME:  Removes a custom package with it's link.
 ```
 
 ### yap tests
@@ -79,14 +77,10 @@ to get added to the package list.
 ```
 my-project
 - yapfile
-- my-project <- here is all the source code
+- my_project <- here is all the source code
+- my_project/my_project.yap <- the "header" of your project.
 - all other files are ignored / unused by the package manager
 ```
-
-### yapfile files
-yapfile files are simply json files which have a yap version number, a list of
-yap dependencies and custom dependencies and directories which are managed by yap.
-
 ### Disclaimer
 I do not guarantee that the packages are safe. I recommend taking a look at
 what you've installed before compiling.

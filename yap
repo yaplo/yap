@@ -7,12 +7,13 @@ import subprocess
 import stat
 import json
 import re
+import base64
 
 argc = len(sys.argv)
 
 
-VERSION_NUMBER = 2.2
-VERSION_NAME   = "Not very opsec"
+VERSION_NUMBER = "3.0"
+VERSION_NAME   = "Hungry"
 
 DATA_PATH    =  os.path.expanduser("~/.local/share/yap")
 CHECK_DIRS   = [os.path.expanduser("~/.local/bin/"), \
@@ -60,7 +61,7 @@ i[nstall]:             Installs yap to ~/.local/bin/yap and ~/.local/share/yap/.
 
 uni[nstall]:           Uninstalls yap.
 
-upd[ate]:              Updates yap and internal yascl.
+upd[ate]:              Updates yap and internal yascl. Does pu if in a yap dir.
 
 d[ependencies]:        Lists the dependencies of the current project.
 
@@ -73,18 +74,19 @@ project_update / pu:   Reinstalls yap packages in the current project and
                        updates the standard library and compiler in yap and in
                        the project.
 
-pac[kage] NAME:        Adds the package to dependencies and does pu.
+pac[kage] NAME:        Does pu and installs a package from the official list.
+
+pac[kage] LINK:        Does pu and installs a package from a git link.
 
 rm[package] NAME:      Removes a package from dependencies and does
                        project_update.
-
-c[ustom] LINK NAME:    Adds a custom package to dependencies from a git link.
-
-rmc[ustom] LINK NAME:  Removes a custom package with it's link.
 """.strip()
 
 EMPTY_MAIN = \
-"""use "lib/debug.yap"
+"""
+// If you are writing a library, add this file to the .gitignore.
+
+use "lib/debug.yap"
 
 fn main()
 {
@@ -93,18 +95,23 @@ fn main()
 
 """
 
+EMPTY_PACKAGE = \
+"""
+// If you are writing a library, include all of your top-level sources here.
+"""
+
 def MAKE_FILE_TEMP(name):
     return f"""
 .PHONY: run
 run:
-\t./yascl {name}/{name}.yap
+\t./yascl {name}/main.yap
 """
 
 def MAKE_FILE_TEMP_TEST(name):
     return f"""
 .PHONY: run test
 run:
-\t./yascl {name}/{name}.yap
+\t./yascl {name}/main.yap
 test:
 \tpython3 test.py
 """
@@ -406,7 +413,7 @@ def check_package_exists(name):
     (names, links) = parse_libs()
 
     if not name in names:
-        print(f"Unknown package: '{name}'.")
+        print(f"Unknown official package: '{name}'.")
         exit(1)
 
 def check_package_dir(name):
@@ -417,117 +424,65 @@ def check_package_dir(name):
         print(f"Package {name} is malformed!")
         exit(1)
 
-def clone_package(name):
-    (names, links) = parse_libs()
+def dep_name(dep):
+    return dep["name"]
 
-    check_package_exists(name)
+def dep_source(dep):
+    return dep["source"]
 
-    index = names.index(name)
-    link  = links[index]
+def dep_is_official(dep):
+    if dep_source(dep) == "":
+        return True
+    return False
 
-    clone(link, PATH_LIB + f'/{name}')
-    check_package_dir(name)
+def dep_title(dep, official):
+    if official:
+        return dep_name(dep)
+    else:
+        return "custom:" + dep_name(dep)
 
-def install_dependency(dep, installed):
-    if f"custom:{dep}" in installed:
-        print(f"Could not install yascl package {dep} because the name " + \
-              f"overlaps with an installed custom package.")
+def install_dependency(dep, managed, installed):
+    conflict = False
+
+    official = dep_is_official(dep)
+    title = dep_title(dep, official)
+
+    if dep_title(dep, not official) in installed:
+        print(f"There is a package name conflict between the official " + \
+              f"{dep_name(dep)} and an unofficial package!")
         exit(1)
 
-    if dep in installed:
-        return
+    if title in installed:
+        if official:
+            return
+        else:
+            if not dep_source(dep) in installed:
+                print(f"There is a package name conflict between two " + \
+                    f"custom packages: {dep_name(dep)}.")
+                exit(1)
+
+            return
 
     install_package(dep)
 
-    if os.path.exists(f"{dep}/"):
-        print(f"{dep}/ already exists. This should not be possible.\n" + \
-               "If you did not mess with the files please report this.")
-        exit(1)
+    managed.add(dep_name(dep))
+    installed.add(title)
 
-    lib_path = f"{PATH_LIB}/{dep}/{dep}"
-    if not os.path.exists(lib_path):
-        print(f"{lib_path} does not exist. The package was not installed correctly.")
-        exit(1)
+    if not official:
+        installed.add(dep_source(dep))
 
-    copy_dir(lib_path, f"{dep}/")
-
-    installed.add(dep)
-
-    yap_path = f"{PATH_LIB}/{dep}/{PROJECT_FILE}"
+    yap_path = f"{dep_name(dep)}/{PROJECT_FILE}"
     if not os.path.isfile(yap_path):
         print(f"{yap_path} not found!")
         exit(1)
 
-    yap    = load_yap_file(yap_path)
-    deps   = yap["dependencies"]
-    custom = yap["custom"]
+    yap  = load_yap_file(yap_path)
+    deps = yap["packages"]
 
     for d in deps:
-        install_dependency(d, installed)
+        install_dependency(d, managed, installed)
 
-    for c in custom:
-        install_custom(c, installed)
-
-
-def install_custom(custom, installed):
-    dep  = custom["name"]
-    link = custom["link"]
-
-    if dep in installed:
-        print(f"Could not install custom package {dep} because the name " + \
-              f"overlaps with an installed yascl package.")
-        exit(1)
-
-    if f"custom:{dep}" in installed:
-        print(f"Could not install custom package {dep} because the name " + \
-              f"overlaps with a different custom package.")
-        exit(1)
-
-    if link in installed:
-        return
-
-    installed.add(link)
-    installed.add(f"custom:{dep}")
-
-    temp_custom_path = f".temp-custom-package"
-    if os.path.exists(temp_custom_path):
-        remove_dir_confirm(temp_custom_path, \
-            f"Temporary {temp_custom_path} already exists.")
-
-    clone(custom["link"], temp_custom_path)
-
-    if os.path.exists(f"{dep}/"):
-        print(f"{dep}/ already exists. This should not be possible.\n"   + \
-               "If you did not mess with the files or messed up custom " + \
-               "packages, please report this.")
-        exit(1)
-
-    lib_path = f"{temp_custom_path}/{dep}"
-    if not os.path.isdir(lib_path):
-        print(f"Custom package {lib_path} is installed incorrectly.")
-        print(f"{lib_path} does not exist")
-        exit(1)
-
-    copy_dir(lib_path, f"{dep}/")
-
-    yap_path = f"{temp_custom_path}/{PROJECT_FILE}"
-    if not os.path.isfile(yap_path):
-        print(f"{yap_path} not found!")
-        exit(1)
-
-    yap    = load_yap_file(yap_path)
-    deps   = yap["dependencies"]
-    custom = yap["custom"]
-    remove_dir(temp_custom_path)
-
-    for d in deps:
-        install_dependency(d, installed)
-
-    for c in custom:
-        install_custom(c, installed)
-
-
-def reload_dependencies(deps_bu, dirs_bu, cust_bu):
+def reload_dependencies(name_bu, packages_bu, managed_bu):
     if os.path.isdir(LIBRARY_BU_PATH):
         remove_dir_confirm(LIBRARY_BU_PATH, \
             f"Temporary back up folder {LIBRARY_BU_PATH} already exists.")
@@ -538,11 +493,11 @@ def reload_dependencies(deps_bu, dirs_bu, cust_bu):
     make_dir(LIBRARY_BU_PATH)
 
     yap = load_yap_file(PROJECT_FILE)
-    deps = yap["dependencies"]
-    dirs = yap["directories"]
-    cust = yap["custom"]
+    packages = yap["packages"]
+    managed  = yap["managed"]
+    name     = yap["name"]
 
-    for d in dirs:
+    for d in managed:
         if not os.path.isdir(d):
             print("The current project is in a broken state!")
             print(f"Directory {d} is managed by yap but does not exist!")
@@ -554,21 +509,17 @@ def reload_dependencies(deps_bu, dirs_bu, cust_bu):
         print("Reloading all dependencies.")
 
         print("Removing libraries from project.")
-        for d in dirs:
+        for d in managed:
             remove_dir(d)
 
         installed = set()
+        managed   = set()
 
         print("Installing dependencies")
-        for dep in deps:
-            install_dependency(dep, installed)
+        for dep in packages:
+            install_dependency(dep, managed, installed)
 
-        for c in cust:
-            install_custom(c, installed)
-
-        dirs = list(installed)
-
-        write_yap_file(list(set(deps)), list(set(dirs)), list(cust), PROJECT_FILE)
+        write_yap_file(name_bu, packages, list(managed), PROJECT_FILE)
         remove_dir(LIBRARY_BU_PATH)
         print("Reloaded all dependencies.")
 
@@ -576,7 +527,7 @@ def reload_dependencies(deps_bu, dirs_bu, cust_bu):
         print("Reloading dependencies failed.")
         print("Rewritting old yapfile.")
 
-        write_yap_file(list(set(deps_bu)), list(set(dirs_bu)), list(cust_bu), PROJECT_FILE)
+        write_yap_file(name_bu, packages_bu, managed_bu, PROJECT_FILE)
 
         print("Restoring old libraries.")
         for d in os.listdir(LIBRARY_BU_PATH):
@@ -600,19 +551,62 @@ def reload_dependencies(deps_bu, dirs_bu, cust_bu):
         print("Gracefully failed to reload all dependencies.")
         exit(1)
 
+def dep_link(dep):
+    if dep_is_official(dep):
+        name = dep_name(dep)
 
+        check_package_exists(name)
 
-def install_package(name):
-    path = PATH_LIB + f'/{name}' + f'/{name}'
+        (names, links) = parse_libs()
+
+        link = links[names.index(name)]
+
+        return link
+    else:
+        return dep_source(dep)
+
+def link_to_b64(link):
+    return base64.urlsafe_b64encode(link.encode("utf-8")).decode("ascii")
+
+def install_link(link):
+    b64  = link_to_b64(link)
+
+    path = PATH_LIB + '/' + b64
     if not os.path.exists(path):
-        clone_package(name)
+        clone(link, path)
 
     else:
-        pull(f"{PATH_LIB}/{name}")
+        pull(path)
+
+    return load_yap_file(path + '/' + PROJECT_FILE)["name"]
+
+def install_package(dep):
+    name         = dep_name(dep)
+    install_path = name
+
+    if os.path.exists(install_path):
+        print(f"{install_path} already exists! You either have mangled " + \
+               "your yapfile or have an important bugfix to report.")
+        exit(1)
+
+    link = dep_link(dep)
+    b64  = link_to_b64(link)
+
+    path = PATH_LIB + '/' + b64
 
     if not os.path.exists(path):
-        print("Failed path installation.")
+        clone(link, path)
+
+    else:
+        pull(path)
+
+    package_path = path + '/' + name
+    if not os.path.exists(package_path):
+        print(f"Failed installation {package_path} does not exist.")
         exit(1)
+
+    copy_dir (package_path,              install_path)
+    copy_file(path + '/' + PROJECT_FILE, install_path + '/' + PROJECT_FILE)
 
 def check_project():
     if not os.path.isfile(PROJECT_FILE):
@@ -628,24 +622,29 @@ def package():
     check_installed()
     update_yap()
 
-    name = sys.argv[2]
-    check_package_exists(name)
+    in_name = sys.argv[2]
+    (names, links) = parse_libs()
 
-    yap    = load_yap_file(PROJECT_FILE)
-    deps   = yap["dependencies"]
-    dirs   = yap["directories"]
-    custom = yap["custom"]
+    if in_name in names:
+        name = in_name
+        dep = {"name" : name, "source" : ""}
+    else:
+        name = install_link(in_name)
+        dep = {"name" : name, "source" : in_name}
 
-    deps_bu = deps.copy()
-    dirs_bu = dirs.copy()
-    cust_bu = custom.copy()
+    yap      = load_yap_file(PROJECT_FILE)
+    name_bu  = yap["name"]
+    packages = yap["packages"]
+    managed  = yap["managed"]
 
-    deps.append(name)
+    packages_bu = packages.copy()
+    managed_bu  = managed.copy()
 
-    write_yap_file(list(set(deps)), list(set(dirs)), list(custom), \
-                   PROJECT_FILE)
+    packages.append(dep)
 
-    reload_dependencies(deps_bu, dirs_bu, cust_bu)
+    write_yap_file(name_bu, packages, managed, PROJECT_FILE)
+
+    reload_dependencies(name_bu, packages_bu, managed_bu)
 
 def rm_package():
     if argc != 3:
@@ -656,115 +655,29 @@ def rm_package():
     check_project()
     check_installed()
 
-    yap    = load_yap_file(PROJECT_FILE)
-    deps   = yap["dependencies"]
-    dirs   = yap["directories"]
-    custom = yap["custom"]
+    yap      = load_yap_file(PROJECT_FILE)
+    name_bu  = yap["name"]
+    packages = yap["packages"]
+    managed  = yap["managed"]
 
-    deps_bu = deps.copy()
-    dirs_bu = dirs.copy()
-    cust_bu = custom.copy()
+    packages_bu = packages.copy()
+    managed_bu  = managed.copy()
 
-    if not name in dirs:
-        print(f"Package {name} is not installed.")
-        exit(1)
+    is_dep = False
+    for dep in packages:
+        if dep_name(dep) == name:
+            is_dep = True
 
-    if not name in deps:
-        print(f"Cannot remove {name} as it is not a direct dependency of the project.")
-
-        dependent_on_name = []
-        for d in dirs:
-            if d == name:
-                continue
-
-            yap_path = f"{PATH_LIB}/{d}/{PROJECT_FILE}"
-
-            if not os.path.isfile(yap_path):
-                print(f"{yap_path} is not there. The library was externaly mangled with.")
-                print(f"A reinstall is recommended.")
-                exit(1)
-
-            y = load_yap_file(yap_path)
-            if name in y["dependencies"]:
-                dependent_on_name.append(d)
-
-        print("It is a dependency of ", end='')
-        print(*dependent_on_name, sep = ', ', end = '')
-        print('.')
-        exit(1)
-
-    deps.remove(name)
-
-    write_yap_file(list(set(deps)), list(set(dirs)), list(custom), PROJECT_FILE)
-
-    reload_dependencies(deps_bu, dirs_bu, cust_bu)
-
-
-def custom_package():
-    if argc != 4:
-        crash_cli()
-
-    check_project()
-
-    check_installed()
-    update_yap()
-
-    link = sys.argv[2]
-    name = sys.argv[3]
-    check_package_exists(name)
-
-    yap    = load_yap_file(PROJECT_FILE)
-    deps   = yap["dependencies"]
-    dirs   = yap["directories"]
-    custom = yap["custom"]
-
-    deps_bu = deps.copy()
-    dirs_bu = dirs.copy()
-    cust_bu = custom.copy()
-
-    m = {"link" : link, "name" : name}
-
-    custom.append(m)
-
-    write_yap_file(list(set(deps)), list(set(dirs)), list(custom), \
-                   PROJECT_FILE)
-
-    reload_dependencies(deps_bu, dirs_bu, cust_bu)
-
-
-def rm_custom():
-    if argc != 3:
-        crash_cli()
-
-    name = sys.argv[2]
-
-    check_project()
-    check_installed()
-
-    yap    = load_yap_file(PROJECT_FILE)
-    deps   = yap["dependencies"]
-    dirs   = yap["directories"]
-    custom = yap["custom"]
-
-    deps_bu = deps.copy()
-    dirs_bu = dirs.copy()
-    cust_bu = custom.copy()
-
-    found = False
-    for element in custom:
-        if element["name"] == name:
-            found = True
-            custom.remove(element)
+            packages.remove(dep)
             break
 
-    if not found:
-        print(f"Custom {name} is not there.")
+    if not is_dep:
+        print(f"Cannot remove {name} as it is not a direct dependency of the project.")
         exit(1)
 
-    write_yap_file(list(set(deps)), list(set(dirs)), list(custom), PROJECT_FILE)
+    write_yap_file(name_bu, packages, managed, PROJECT_FILE)
 
-    reload_dependencies(deps_bu, dirs_bu, cust_bu)
-
+    reload_dependencies(name_bu, packages_bu, managed_bu)
 
 def create_test():
     if os.path.isdir("tests"):
@@ -782,31 +695,33 @@ def create_test():
     copy_dir(PATH_TEST_DIR, "tests/example-test")
 
 
-def write_yap_file(deps, dirs, custom, path):
+def write_yap_file(project_name, packages, dirs, path):
     temp = []
-    for c in dirs:
-        if c.startswith("custom:"):
-            temp.append(c[7:])
-            continue
-
-        if ("." in c) or ("/" in c) or (":" in c):
-            continue
-
-        temp.append(c)
 
     d = {
-            "dependencies" : deps,
-            "directories"  : temp,
-            "custom"       : custom,
-            "version"      : VERSION_NUMBER
+            "name"         : project_name,
+            "packages"     : packages,
+            "managed"      : dirs,
+            "version"      : VERSION_NUMBER,
         }
 
     write_file(path, json.dumps(d, indent=4))
 
 def load_yap_file(path):
+    if not os.path.isfile(path):
+        print(f"Cannot read yapfile: {path} is not a file!")
+        exit(1)
+
     with open(path) as f:
         text = f.read()
-    return json.loads(text)
+    content = json.loads(text)
+
+    if "packages" not in content or "managed" not in content or \
+       "version"  not in content or "name"    not in content:
+        print(f"yapfile {path} is malformed!")
+        exit(1)
+
+    return content
 
 def project():
     check_installed()
@@ -845,43 +760,21 @@ def project():
     copy_file(PATH_COMP, "yascl")
     make_executable("yascl")
 
-    write_yap_file([], [], [], PROJECT_FILE)
+    write_yap_file(p_name, [], [], PROJECT_FILE)
 
     make_dir(p_name)
 
-    write_file(f"{p_name}/{p_name}.yap", EMPTY_MAIN)
+    write_file(f"{p_name}/main.yap",     EMPTY_MAIN)
+    write_file(f"{p_name}/{p_name}.yap", EMPTY_PACKAGE)
 
     copy_dir(PATH_YLIB, "lib/")
-
-def dependencies_helper(to_print, title):
-    if len(to_print) == 0:
-        print(f"No {title.lower()}.")
-    else:
-        print(f"{title}:")
-        for d in to_print:
-            print(f"- {d}")
 
 def dependencies():
     check_project()
 
     dep_file = load_yap_file(PROJECT_FILE)
 
-    deps = set(dep_file["dependencies"])
-    dirs = set(dep_file["directories"])
-
-    dirs = dirs - deps
-
-    cust = dep_file["custom"]
-    temp = []
-
-    for c in cust:
-        temp.append(c["name"])
-
-    cust = temp
-
-    dependencies_helper(deps, "Direct dependencies")
-    dependencies_helper(cust, "Custom dependencies")
-    dependencies_helper(dirs, "Managed dependencies")
+    print(dep_file)
 
 
 def gitignore():
@@ -921,10 +814,6 @@ if __name__ == '__main__':
         "pu"             : project_update,  \
         "dependencies"   : dependencies,    \
         "d"              : dependencies,    \
-        "custom"         : custom_package,  \
-        "c"              : custom_package,  \
-        "rmc"            : rm_custom,       \
-        "rmcustom"       : rm_custom,       \
         "gitignore"      : gitignore,       \
     }
 
