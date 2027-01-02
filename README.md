@@ -19,6 +19,8 @@ upd[ate]:              Updates yap and internal yascl. Does pu if in a yap dir.
 
 d[ependencies]:        Lists the dependencies of the current project.
 
+doc PATH               Creates a HTML documentation from all files recursively.
+
 p[roject] NAME [TEST]: Creates a yap project in the current directory with
                        optional test tools.
 
