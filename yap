@@ -793,7 +793,12 @@ def doc():
     result = subprocess.run(['python3', PATH_DOC, sys.argv[2]], \
                         capture_output=True, text=True)
 
-    print(result.stderr)
+    err = result.stderr.strip()
+
+    if len(err) == 0:
+        print("Created documentation.")
+    else:
+        print(err)
 
 def gitignore():
     if os.path.exists(GITIGNORE):

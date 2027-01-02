@@ -132,6 +132,9 @@ def parse_doc(func, lines, line):
                 print(f"Ignoring.")
                 return
 
+            if not tag[1] in func.all_arg:
+                print(f"{func.name} in {func.path}")
+                print(f"{tag[1]} not a real argument. Will be ignored.")
 
             func.args[tag[1]] = tag_text
 
@@ -217,8 +220,8 @@ def parse_file(path):
             f.line = l + 1
             f.path = str(path)
 
-            parse_func_text_words(f, lines, l)
             parse_func_name(f, line)
+            parse_func_text_words(f, lines, l)
             parse_doc(f, lines, l)
 
             fn.append(f)
