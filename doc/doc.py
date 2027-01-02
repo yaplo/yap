@@ -207,6 +207,8 @@ def parse_file(path):
     with open(path) as f:
         lines = f.read().splitlines()
 
+    check_hanging(lines, path)
+
     fn = []
 
     for l in range(len(lines)):
