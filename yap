@@ -793,7 +793,7 @@ def doc():
     result = subprocess.run(['python3', PATH_DOC, sys.argv[2]], \
                         capture_output=True, text=True)
 
-    err = result.stderr.strip()
+    err = result.stdout.strip()
 
     if len(err) == 0:
         print("Created documentation.")
