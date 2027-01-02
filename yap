@@ -30,6 +30,8 @@ PATH_YASCL    = DATA_PATH  + '/yascl'
 PATH_YLIB     = PATH_YASCL + '/lib'
 PATH_TEST_DIR = PATH_YAP   + '/test'
 
+PATH_DOC      = PATH_YAP   + '/doc/doc.py'
+
 PATH_TEST_PY  = PATH_YAP   + '/test.py'
 PATH_YAP_EXE  = PATH_YAP   + '/yap'
 PATH_LIBS_TXT = PATH_YAP   + '/libs.txt'
@@ -787,6 +789,11 @@ def doc():
         crash_cli()
 
     check_installed()
+
+    result = subprocess.run(['PATH_DOC', sys.argv[1]], \
+                        capture_output=True, text=True)
+
+    print(result.stderr)
 
 def gitignore():
     if os.path.exists(GITIGNORE):
