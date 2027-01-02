@@ -246,7 +246,6 @@ files = [p for p in root.rglob("*") if p.is_file()]
 
 fn = []
 for f in files:
-    print(f)
     fn.extend(parse_file(f))
 
 compressed = text_to_lz(list_to_json(fn))
