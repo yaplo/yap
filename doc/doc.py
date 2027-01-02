@@ -287,10 +287,10 @@ for func in fn:
     max_freq = max(func.freq, max_freq)
 
 max_freq_log2 = log2(max_freq)
-freq_weight = 1.5 / max_freq_log2
+freq_weight = 0.3 / max_freq_log2
 
 for func in fn:
-    func.freq = log2(func.freq) * freq_weight
+    func.freq = 1.0 + log2(func.freq) * freq_weight
 
 compressed = text_to_lz(list_to_json(fn))
 
