@@ -799,6 +799,7 @@ def doc():
         print("Created documentation.")
     else:
         print(err)
+        print(result.stderr.strip())
 
 def gitignore():
     if os.path.exists(GITIGNORE):
