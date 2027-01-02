@@ -790,7 +790,7 @@ def doc():
 
     check_installed()
 
-    result = subprocess.run(['PATH_DOC', sys.argv[1]], \
+    result = subprocess.run([PATH_DOC, sys.argv[1]], \
                         capture_output=True, text=True)
 
     print(result.stderr)
