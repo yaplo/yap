@@ -248,7 +248,7 @@ for f in files:
 
 compressed = text_to_lz(list_to_json(fn))
 
-BASE = os.path.expanduser("~/.local/share/yap/doc")
+BASE = os.path.expanduser("~/.local/share/yap/yap/doc/")
 
 with open(BASE + "/" + "base.html") as f:
     base = f.read()

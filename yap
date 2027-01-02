@@ -785,12 +785,12 @@ def dependencies():
     print(dep_file)
 
 def doc():
-    if argc != 2:
+    if argc != 3:
         crash_cli()
 
     check_installed()
 
-    result = subprocess.run(['python3', PATH_DOC, sys.argv[1]], \
+    result = subprocess.run(['python3', PATH_DOC, sys.argv[2]], \
                         capture_output=True, text=True)
 
     print(result.stderr)
