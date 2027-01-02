@@ -119,7 +119,7 @@ def parse_doc(func, lines, line):
         elif tag[0] == "note" and len(tag) == 1:
             if func.note != "":
                 print(f"{func.name} in {func.path}")
-                print(f"Duplicate returns.")
+                print(f"Duplicate note.")
                 print(f"Ignoring.")
                 return
 
