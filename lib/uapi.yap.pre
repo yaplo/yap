@@ -1,0 +1,298 @@
+
+
+#include <asm/stat.h>
+#include <asm/fcntl.h>
+#include <asm/errno.h>
+#include <asm/ioctls.h>
+#include <asm/termios.h>
+#include <linux/fs.h>
+#include <linux/poll.h>
+
+#include <linux/time.h>
+#define __timeval_defined
+
+#include <netinet/in.h>
+#include "dirent.h"
+
+seq FS::Permissions
+{
+	NONE,
+	EXECUTE,
+	WRITE,
+	WRITE_EXECUTE,
+	READ,
+	READ_EXECUTE,
+	READ_WRITE,
+	READ_WRITE_EXECUTE,
+}
+
+seq FS::Struct::Stat
+{
+    MODE = `offsetof(struct stat, st_mode)`,
+    SIZE = `offsetof(struct stat, st_size)`,
+}
+
+seq FS::Struct::Dirent
+{
+    RECLEN = `offsetof(struct linux_dirent, d_reclen)`,
+    NAME   = `offsetof(struct linux_dirent, d_name)`,
+}
+
+seq FS::Mode
+{
+    RDONLY = `O_RDONLY`,
+    WRONLY = `O_WRONLY`,
+    RDWR   = `O_RDWR`,
+    CREATE = `O_CREAT`,
+    TRUNC  = `O_TRUNC`,
+}
+
+seq FS::Seek::Mode
+{
+    SEEK_SET = `SEEK_SET`,
+    SEEK_CUR = `SEEK_CUR`,
+    SEEK_END = `SEEK_END`,
+}
+
+seq FS::Dir::Type
+{
+    UNKNOWN   = `DT_UNKNOWN`,
+    FIFO      = `DT_FIFO`,
+    CHAR_DEV  = `DT_CHR`,
+    DIR       = `DT_DIR`,
+    BLOCK_DEV = `DT_BLK`,
+    FILE      = `DT_REG`,
+    LINK      = `DT_LNK`,
+    UNIX_SOCK = `DT_SOCK`,
+}
+
+
+seq Net::AF
+{
+    UNSPEC = `AF_UNSPEC`,
+    UNIX   = `AF_UNIX`,
+    INET   = `AF_INET`,
+}
+
+seq Net::Sock
+{
+	STREAM	  = `SOCK_STREAM`,
+	DGRAM	  = `SOCK_DGRAM`,
+	RAW       = `SOCK_RAW`,
+}
+
+seq Net::Struct::sockaddr_in
+    // in bit count format.
+{
+    sin_family = `offsetof(struct sockaddr_in, sin_family) * 8`, 
+    sin_port   = `offsetof(struct sockaddr_in, sin_port  ) * 8`, 
+    sin_addr   = `offsetof(struct sockaddr_in, sin_addr  ) * 8`,
+}
+
+seq Net::SockOptionLevel
+{
+    SOCKET = `SOL_SOCKET`, 
+}
+seq Net::SockOption
+{
+    REUSEADDR = `SO_REUSEADDR`,
+    RCVTIMEO  = `SO_RCVTIMEO`,
+}
+
+seq Time::Val
+    // in user qword format
+{
+    SEC  = `offsetof(struct timeval, tv_sec ) >> 3`,
+    USEC = `offsetof(struct timeval, tv_usec) >> 3`,
+    __last = `sizeof(struct timeval) - 1`,
+}
+
+seq Time::Spec
+	// in user qword format
+{
+	SEC  = `offsetof(struct timespec, tv_sec ) >> 3`,
+	NSEC = `offsetof(struct timespec, tv_nsec) >> 3`,
+	__last = `sizeof(struct timespec) - 1`,
+}
+
+seq Time::Clock
+{
+	MONOTONIC = `CLOCK_MONOTONIC`,
+}
+seq Time::Timer
+{
+	ABSTIME = `TIMER_ABSTIME`,
+}
+
+
+seq Poll::Struct
+{
+	FD      = `offsetof(struct pollfd, fd)`,
+	EVENTS  = `offsetof(struct pollfd, events)`,
+	REVENTS = `offsetof(struct pollfd, revents)`,
+    __last  =   `sizeof(struct pollfd) - 1`,
+}
+
+seq Poll::Event
+{
+	POLLIN  = `POLLIN`,
+	POLLOUT = `POLLOUT`,
+}
+
+
+
+seq TermCtl::Op
+{
+	GETS = `TCGETS`,
+	SETS = `TCSETS`,
+}
+seq TermCtl::Termios
+{
+	IFLAG = `offsetof(struct termios, c_iflag)`,
+	OFLAG = `offsetof(struct termios, c_oflag)`,
+	CFLAG = `offsetof(struct termios, c_cflag)`,
+	LFLAG = `offsetof(struct termios, c_lflag)`,
+	LINE  = `offsetof(struct termios, c_line)`,
+	CC    = `offsetof(struct termios, c_cc)`,
+}
+seq TermCtl::Termios::Flags
+{
+	ICANON = `ICANON`,
+}
+
+
+seq Sys::Errno
+{
+	EPERM           = `EPERM`,
+	ENOENT          = `ENOENT`,
+	ESRCH           = `ESRCH`,
+	EINTR           = `EINTR`,
+	EIO             = `EIO`,
+	ENXIO           = `ENXIO`,
+	E2BIG           = `E2BIG`,
+	ENOEXEC         = `ENOEXEC`,
+	EBADF           = `EBADF`,
+	ECHILD          = `ECHILD`,
+	EAGAIN          = `EAGAIN`,
+	ENOMEM          = `ENOMEM`,
+	EACCES          = `EACCES`,
+	EFAULT          = `EFAULT`,
+	ENOTBLK         = `ENOTBLK`,
+	EBUSY           = `EBUSY`,
+	EEXIST          = `EEXIST`,
+	EXDEV           = `EXDEV`,
+	ENODEV          = `ENODEV`,
+	ENOTDIR         = `ENOTDIR`,
+	EISDIR          = `EISDIR`,
+	EINVAL          = `EINVAL`,
+	ENFILE          = `ENFILE`,
+	EMFILE          = `EMFILE`,
+	ENOTTY          = `ENOTTY`,
+	ETXTBSY         = `ETXTBSY`,
+	EFBIG           = `EFBIG`,
+	ENOSPC          = `ENOSPC`,
+	ESPIPE          = `ESPIPE`,
+	EROFS           = `EROFS`,
+	EMLINK          = `EMLINK`,
+	EPIPE           = `EPIPE`,
+	EDOM            = `EDOM`,
+	ERANGE          = `ERANGE`,
+	EDEADLK         = `EDEADLK`,
+	ENAMETOOLONG    = `ENAMETOOLONG`,
+	ENOLCK          = `ENOLCK`,
+	ENOSYS          = `ENOSYS`,
+	ENOTEMPTY       = `ENOTEMPTY`,
+	ELOOP           = `ELOOP`,
+	ENOMSG          = `ENOMSG`,
+	EIDRM           = `EIDRM`,
+	ECHRNG          = `ECHRNG`,
+	EL2NSYNC        = `EL2NSYNC`,
+	EL3HLT          = `EL3HLT`,
+	EL3RST          = `EL3RST`,
+	ELNRNG          = `ELNRNG`,
+	EUNATCH         = `EUNATCH`,
+	ENOCSI          = `ENOCSI`,
+	EL2HLT          = `EL2HLT`,
+	EBADE           = `EBADE`,
+	EBADR           = `EBADR`,
+	EXFULL          = `EXFULL`,
+	ENOANO          = `ENOANO`,
+	EBADRQC         = `EBADRQC`,
+	EBADSLT         = `EBADSLT`,
+	EBFONT          = `EBFONT`,
+	ENOSTR          = `ENOSTR`,
+	ENODATA         = `ENODATA`,
+	ETIME           = `ETIME`,
+	ENOSR           = `ENOSR`,
+	ENONET          = `ENONET`,
+	ENOPKG          = `ENOPKG`,
+	EREMOTE         = `EREMOTE`,
+	ENOLINK         = `ENOLINK`,
+	EADV            = `EADV`,
+	ESRMNT          = `ESRMNT`,
+	ECOMM           = `ECOMM`,
+	EPROTO          = `EPROTO`,
+	EMULTIHOP       = `EMULTIHOP`,
+	EDOTDOT         = `EDOTDOT`,
+	EBADMSG         = `EBADMSG`,
+	EOVERFLOW       = `EOVERFLOW`,
+	ENOTUNIQ        = `ENOTUNIQ`,
+	EBADFD          = `EBADFD`,
+	EREMCHG         = `EREMCHG`,
+	ELIBACC         = `ELIBACC`,
+	ELIBBAD         = `ELIBBAD`,
+	ELIBSCN         = `ELIBSCN`,
+	ELIBMAX         = `ELIBMAX`,
+	ELIBEXEC        = `ELIBEXEC`,
+	EILSEQ          = `EILSEQ`,
+	ERESTART        = `ERESTART`,
+	ESTRPIPE        = `ESTRPIPE`,
+	EUSERS          = `EUSERS`,
+	ENOTSOCK        = `ENOTSOCK`,
+	EDESTADDRREQ    = `EDESTADDRREQ`,
+	EMSGSIZE        = `EMSGSIZE`,
+	EPROTOTYPE      = `EPROTOTYPE`,
+	ENOPROTOOPT     = `ENOPROTOOPT`,
+	EPROTONOSUPPORT = `EPROTONOSUPPORT`,
+	ESOCKTNOSUPPORT = `ESOCKTNOSUPPORT`,
+	EOPNOTSUPP      = `EOPNOTSUPP`,
+	EPFNOSUPPORT    = `EPFNOSUPPORT`,
+	EAFNOSUPPORT    = `EAFNOSUPPORT`,
+	EADDRINUSE      = `EADDRINUSE`,
+	EADDRNOTAVAIL   = `EADDRNOTAVAIL`,
+	ENETDOWN        = `ENETDOWN`,
+	ENETUNREACH     = `ENETUNREACH`,
+	ENETRESET       = `ENETRESET`,
+	ECONNABORTED    = `ECONNABORTED`,
+	ECONNRESET      = `ECONNRESET`,
+	ENOBUFS         = `ENOBUFS`,
+	EISCONN         = `EISCONN`,
+	ENOTCONN        = `ENOTCONN`,
+	ESHUTDOWN       = `ESHUTDOWN`,
+	ETOOMANYREFS    = `ETOOMANYREFS`,
+	ETIMEDOUT       = `ETIMEDOUT`,
+	ECONNREFUSED    = `ECONNREFUSED`,
+	EHOSTDOWN       = `EHOSTDOWN`,
+	EHOSTUNREACH    = `EHOSTUNREACH`,
+	EALREADY        = `EALREADY`,
+	EINPROGRESS     = `EINPROGRESS`,
+	ESTALE          = `ESTALE`,
+	EUCLEAN         = `EUCLEAN`,
+	ENOTNAM         = `ENOTNAM`,
+	ENAVAIL         = `ENAVAIL`,
+	EISNAM          = `EISNAM`,
+	EREMOTEIO       = `EREMOTEIO`,
+	EDQUOT          = `EDQUOT`,
+	ENOMEDIUM       = `ENOMEDIUM`,
+	EMEDIUMTYPE     = `EMEDIUMTYPE`,
+	ECANCELED       = `ECANCELED`,
+	ENOKEY          = `ENOKEY`,
+	EKEYEXPIRED     = `EKEYEXPIRED`,
+	EKEYREVOKED     = `EKEYREVOKED`,
+	EKEYREJECTED    = `EKEYREJECTED`,
+	EOWNERDEAD      = `EOWNERDEAD`,
+	ENOTRECOVERABLE = `ENOTRECOVERABLE`,
+	ERFKILL         = `ERFKILL`,
+	EHWPOISON       = `EHWPOISON`,
+}
+

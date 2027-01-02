@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>YAP Documentation</title>
+
+    <style>
+        body
+        {
+            background-color: rgb(0, 0, 0);
+            color: rgb(255, 255, 255);
+            font-family: monospace;
+            font-size: 20px;
+        }
+
+        h1
+        {
+            font-size: 30px;
+        }
+
+        h2
+        {
+            font-size: 30px;
+        }
+
+        ul
+        {
+            font-size: 25px;
+            padding-left: 25px;
+            margin-left: 0px;
+        }
+
+        li
+        {
+            margin-left: 50px;
+        }
+
+        input
+        {
+            font-size: 50px;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .title
+        {
+            color: rgb(255, 255, 255);
+            white-space: pre-wrap;
+        }
+
+        .args
+        {
+            color: rgb(0, 255, 0);
+            white-space: pre-wrap;
+        }
+
+        .d_args_name
+        {
+            color: rgb(0, 255, 0);
+            white-space: pre-wrap;
+        }
+
+        .d_args_desc
+        {
+            color: rgb(240, 240, 240);
+            white-space: pre-wrap;
+        }
+
+        .path
+        {
+            color: rgb(120, 120, 120);
+        }
+
+        .note
+        {
+            color: rgb(255, 255, 0);
+        }
+
+        .returns
+        {
+            color: rgb(120, 255, 255);
+        }
+
+        .f_text_box
+        {
+
+        }
+
+        .f_text
+        {
+            white-space: pre;
+        }
+    </style>
+</head>
+
+<body>
+
+<input id="input" type="text" width=100% placeholder="Enter search queries separated with whitespaces." />
+
+<script>
+    __SCRIPT_LZ__
+    __SCRIPT_LS__
+
+    const compressed   = "__COMPRESSED__";
+
+    const uncompressed = LZString.decompressFromBase64(compressed);
+
+
+    let data = JSON.parse(uncompressed);
+    data.forEach((e) => {e["score"] = 0;});
+
+    const daddy = document.createElement("div");
+    document.body.appendChild(daddy);
+
+    const input = document.getElementById("input");
+
+    let inputTimer;
+    input.addEventListener("input", () =>
+    {
+        clearTimeout(inputTimer);
+        inputTimer = setTimeout(() =>
+        {
+            const query = input.value.trim();
+            score_all(query);
+            daddy.replaceChildren();
+
+            if (query.length < 1)
+            {
+                add_funcs(data);
+            }
+            else
+            {
+                const MIN_SCORE = 100.0;
+
+                let average = 0.0;
+                data.forEach((e) => {average += e["score"];});
+                average /= data.length;
+
+                const min = Math.max(MIN_SCORE, average * 0.5);
+
+                let show = [];
+
+                data.forEach((e) =>
+                {
+                    if (e["score"] >= min)
+                    {
+                        show.push(e);
+                    }
+                });
+
+                add_funcs(show);
+            }
+        }, 500);
+    });
+
+    function add_func(func)
+    {
+        // console.log(func["name"].padEnd(20) + func["score"].toString());
+
+        const hr = document.createElement("hr");
+        daddy.appendChild(hr);
+
+        const title_path = document.createElement("h2");
+
+        const title = document.createElement("span");
+        title.textContent = func["name"].padEnd(30) + "     ";
+        title.classList.add("title");
+
+        const args = document.createElement("span");
+        let args_str = "";
+        const args_arr = func["all_arg"];
+
+        for (let i = 0; i < args_arr.length; i++)
+        {
+            args_str += args_arr[i] + "  ";
+        }
+
+        args.textContent = args_str.padEnd(40);
+        args.classList.add("args");
+
+        const path = document.createElement("span");
+        path.textContent = func["path"] + ":" + func["line"].toString();
+        path.classList.add("path");
+
+        title_path.append(title, args, path);
+
+        daddy.appendChild(title_path);
+
+
+        const list_desc = document.createElement("ul");
+
+
+        if (Object.keys(func["args"]).length > 0)
+        {
+            const arg_desc_list = document.createElement("li");
+            arg_desc_list.textContent = "Arguments";
+
+                    arg_desc_list.classList.add("d_args_name");
+        const arg_desc = func["args"];
+
+        for (let i = 0; i < args_arr.length; i++)
+        {
+            const a = args_arr[i];
+
+            if (Object.hasOwn(arg_desc, a))
+            {
+                const arg_desc_li = document.createElement("li");
+                arg_desc_li.classList.add("d_args_name");
+
+                const name = document.createElement("span");
+                name.classList.add("d_args_name");
+                name.textContent = a;
+
+                const desc = document.createElement("span");
+                desc.classList.add("d_args_desc");
+                desc.textContent = arg_desc[a];
+
+                arg_desc_li.append(name);
+                arg_desc_li.append(desc);
+
+                arg_desc_list.append(arg_desc_li);
+            }
+        }
+        list_desc.appendChild(arg_desc_list);
+        }
+
+        if (func["returns"].length > 0)
+        {
+            const returns = document.createElement("li");
+            returns.classList.add("returns");
+
+            const returns_r = document.createElement("span");
+            returns_r.classList.add("returns");
+            returns_r.textContent = "Returns";
+
+            const returns_desc = document.createElement("span");
+            returns_desc.classList.add("d_args_desc");
+            returns_desc.textContent = func["returns"];
+
+            returns.append(returns_r, returns_desc);
+            list_desc.appendChild(returns);
+
+            daddy.appendChild(list_desc);
+        }
+
+
+        if (func["note"].length > 0)
+        {
+            const note = document.createElement("li");
+            note.classList.add("note");
+
+            const note_r = document.createElement("span");
+            note_r.classList.add("note");
+            note_r.textContent = "Note";
+
+            const note_desc = document.createElement("span");
+            note_desc.classList.add("d_args_desc");
+            note_desc.textContent = func["note"];
+
+            note.append(note_r, note_desc);
+            list_desc.appendChild(note);
+
+            daddy.appendChild(list_desc);
+        }
+
+
+
+
+        const text_box = document.createElement("details");
+        const summary  = document.createElement("summary");
+        text_box.classList.add("f_text_box");
+
+        summary.textContent = "Code";
+        text_box.append(summary);
+
+        const text = document.createElement("p");
+        text.textContent = func["text"];
+        text.classList.add("f_text");
+
+        text_box.append(text);
+        daddy.appendChild(text_box);
+    }
+
+    function add_funcs(funcs)
+    {
+        let fc = Array.from(funcs);
+        fc.sort((a, b) => {
+            if (b["score"] !== a["score"]) return b["score"] - a["score"];
+            return a["name"].localeCompare(b["name"]);
+        });
+
+        fc.forEach((f) => add_func(f));
+    }
+
+    function t_similar(a, b)
+    {
+        let scale = 1.0 + -0.25 * Math.abs(a.length - b.length);
+        scale = Math.max(scale, 0.0);
+        scale *= scale;
+
+        const m = Math.max(a.length, b.length);
+
+        if (m < 1)
+        {
+            return 1.0;
+        }
+
+        let w_dist = (distance(a, b) / m);
+
+        w_dist = (1.0 - w_dist) * scale;
+
+        return w_dist * w_dist * 0.5 + w_dist * 0.5;
+    }
+
+    const WORD_REMOVE = [
+    "+", "-", "\\", "%", "*", ">", "<", "==",
+    "~+", "~-", "~\\", "~%", "~*", "~>", "~<",
+    "|", "&", "^", ":", ".", "~",
+    ";", "=", ",", "(", ")", "[", "]", ">>", "<<", '"', "'", "put"
+    ];
+
+    function h_score(str, part, same, simi)
+    {
+        const wstr = str.toLowerCase();
+        let score = 0.0;
+
+        if (wstr == part)
+        {
+            score += same;
+        }
+
+        score += t_similar(wstr, part) * simi;
+
+        return score;
+    }
+
+    function score(fn, part, ref_part)
+    {
+        const SAME_NAME = 10000.0;
+        const SIMI_NAME =  2000.0;
+
+        const SAME_TAG = 1000.0;
+        const SIMI_TAG =  200.0;
+
+        const SAME_ARG  = 100.0;
+        const SIMI_ARG  =  80.0;
+
+        const SAME_DESC_WORD = 20.0;
+        const SIMI_DESC_WORD = 16.0;
+
+        const SAME_IMPL_WORD = 10.0;
+        const SIMI_IMPL_WORD =  8.0;
+
+        const SAME_NAME_PART = 500.0;
+        const SIMI_NAME_PART = 400.0;
+
+
+
+
+        let score = 0.0;
+
+
+        const name = fn["name"];
+
+        score += h_score(name, part, SAME_NAME, SIMI_NAME);
+
+
+        fn["s_tags"].forEach((a) =>
+        {
+            score += h_score(a, ref_part, SAME_TAG, SIMI_TAG);
+        });
+
+
+
+        fn["all_arg"].forEach((a) =>
+        {
+            score += h_score(a, ref_part, SAME_ARG, SIMI_ARG);
+        });
+
+
+        const d_words = Object.keys(fn["d_words"]);
+        d_words.forEach((a) =>
+        {
+            score += h_score(a, ref_part, SAME_DESC_WORD, SIMI_DESC_WORD) * fn["d_words"][a];
+        });
+
+
+        const words = Object.keys(fn["words"]);
+        words.forEach((a) =>
+        {
+            score += h_score(a, ref_part, SAME_IMPL_WORD, SIMI_IMPL_WORD) * fn["words"][a];
+        });
+
+
+        name.split("::").forEach((a) =>
+        {
+            score += h_score(a, ref_part, SAME_NAME_PART, SIMI_NAME_PART);
+        });
+
+
+        return score;
+    }
+
+    function score_all(prompt)
+    {
+        data.forEach((e) => {e["score"] = 0;});
+
+        split = prompt.trim().split(/\s+/);
+
+        split.forEach((s) =>
+        {
+            let part = s.toLowerCase();
+
+            let ref_part = part;
+            WORD_REMOVE.forEach((a) =>
+            {
+                ref_part.replaceAll(a, "");
+            });
+
+            data.forEach((e) => {e["score"] = score(e, part, ref_part);});
+        });
+    }
+    add_funcs(data);
+</script>
+
+</body>
+</html>

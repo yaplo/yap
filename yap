@@ -12,8 +12,8 @@ import base64
 argc = len(sys.argv)
 
 
-VERSION_NUMBER = "3.0"
-VERSION_NAME   = "Hungry"
+VERSION_NUMBER = "4.0"
+VERSION_NAME   = "Yet another year"
 
 DATA_PATH    =  os.path.expanduser("~/.local/share/yap")
 CHECK_DIRS   = [os.path.expanduser("~/.local/bin/"), \
@@ -64,6 +64,8 @@ uni[nstall]:           Uninstalls yap.
 upd[ate]:              Updates yap and internal yascl. Does pu if in a yap dir.
 
 d[ependencies]:        Lists the dependencies of the current project.
+
+doc PATH               Creates a HTML documentation from all files recursively.
 
 p[roject] NAME [TEST]: Creates a yap project in the current directory with
                        optional test tools.
@@ -780,6 +782,11 @@ def dependencies():
 
     print(dep_file)
 
+def doc():
+    if argc != 2:
+        crash_cli()
+
+    check_installed()
 
 def gitignore():
     if os.path.exists(GITIGNORE):
@@ -819,6 +826,7 @@ if __name__ == '__main__':
         "dependencies"   : dependencies,    \
         "d"              : dependencies,    \
         "gitignore"      : gitignore,       \
+        "doc"            : doc,       \
     }
 
     if not cmd in commands:
