@@ -5,6 +5,8 @@ from pathlib import Path
 
 from lzstring import LZString
 
+from math import log2
+
 import os
 
 WORD_REMOVE = [
@@ -26,6 +28,7 @@ class Function:
         self.words    = None
         self.d_words  = None
         self.s_tags   = None
+        self.freq     = None
 
 def words_add(words, text):
     split = text.split()
@@ -268,6 +271,26 @@ files = [p for p in root.rglob("*") if p.is_file()]
 fn = []
 for f in files:
     fn.extend(parse_file(f))
+
+for func in f:
+    f.freq = 2
+
+for f in files:
+    with open(f) as content:
+        text = content.read()
+
+    for func in f:
+        f.freq = text.count(f.name)
+
+max_freq = 0
+for func in f:
+    max_freq = max(f.freq, max_freq)
+
+max_freq_log2 = log2(max_freq)
+freq_weight = 1.5 / max_freq_log2
+
+for func in f:
+    f.freq *= freq_weight
 
 compressed = text_to_lz(list_to_json(fn))
 
