@@ -272,25 +272,25 @@ fn = []
 for f in files:
     fn.extend(parse_file(f))
 
-for func in f:
-    f.freq = 2
+for func in fn:
+    func.freq = 2
 
 for f in files:
     with open(f) as content:
         text = content.read()
 
-    for func in f:
-        f.freq = text.count(f.name)
+    for func in fn:
+        func.freq += text.count(func.name)
 
 max_freq = 0
-for func in f:
-    max_freq = max(f.freq, max_freq)
+for func in fn:
+    max_freq = max(func.freq, max_freq)
 
 max_freq_log2 = log2(max_freq)
 freq_weight = 1.5 / max_freq_log2
 
-for func in f:
-    f.freq *= freq_weight
+for func in fn:
+    func.freq *= freq_weight
 
 compressed = text_to_lz(list_to_json(fn))
 
