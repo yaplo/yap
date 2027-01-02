@@ -241,6 +241,25 @@ def text_to_lz(text):
 
     return lz.compressToBase64(text)
 
+def check_hanging(lines, path):
+    yap_comment = False
+
+    for l in range(len(lines)):
+        line = lines[l].strip()
+
+        if yap_comment:
+            if line.startswith("///"):
+                pass
+            else:
+                if line.startswith("fn"):
+                    yap_comment = False
+                else:
+                    print(f"{path}: Hanging yap comment at line {l + 1}.")
+
+        elif line.startswith("///"):
+            yap_comment = True
+
+
 root = Path(sys.argv[1])
 files = [p for p in root.rglob("*") if p.is_file()]
 
